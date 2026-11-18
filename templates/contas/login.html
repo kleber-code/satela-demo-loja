@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap"><div class="auth card">
+  <h1 style="font-size:1.7rem">Entrar</h1>
+  <form method="post" novalidate>{% csrf_token %}<input type="hidden" name="next" value="{{ next }}">
+    {% include "includes/_campo.html" with c=form.email %}
+    {% include "includes/_campo.html" with c=form.senha %}
+    <button class="btn btn--bloco">Entrar</button>
+  </form>
+  <p class="small center" style="margin-top:14px">Novo por aqui? <a href="{% url 'contas:cadastro' %}">Criar conta</a></p>
+  {% if DEMO_MODE %}
+  <div class="demo-atalho"><strong>Modo demonstração</strong>
+    <p class="small muted" style="margin:4px 0 0">Entre com um clique, sem senha:</p>
+    <form method="post" action="{% url 'demo_cliente' %}">{% csrf_token %}<button class="btn btn--sec btn--bloco btn--sm">Entrar como cliente demo</button></form>
+    <form method="post" action="{% url 'demo_painel' %}">{% csrf_token %}<button class="btn btn--sec btn--bloco btn--sm">Entrar no painel da loja (demo)</button></form>
+  </div>{% endif %}
+</div></div>
+{% endblock %}

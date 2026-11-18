@@ -1,0 +1,29 @@
+{% extends "checkout/base.html" %}
+{% block etapa %}
+<h2>Pagamento <span class="selo-demo">SIMULADO</span></h2>
+<p class="muted small">Nenhum pagamento real é processado. Não digite um cartão verdadeiro: use os números de teste.</p>
+{% if erro %}<div class="msg msg--error" role="alert" style="margin-bottom:14px">{{ erro }}</div>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  <label class="opcao"><input type="radio" name="metodo" value="cartao" {% if form.metodo.value == "cartao" or not form.metodo.value %}checked{% endif %}><span><strong>Cartão de crédito</strong><span class="muted small">6x sem juros · aprovação conforme o número de teste</span></span></label>
+  <div class="painel-pgto" data-painel="cartao">
+    <div class="grade-form">
+      <div class="c6 campo"><label for="id_cartao_numero">Número do cartão</label><input id="id_cartao_numero" name="cartao_numero" inputmode="numeric" autocomplete="off" placeholder="4242 4242 4242 4242" maxlength="23"></div>
+      <div class="c3 campo"><label for="id_cartao_nome">Nome impresso</label><input id="id_cartao_nome" name="cartao_nome" autocomplete="off" maxlength="60" value="{{ form.cartao_nome.value|default:'' }}"></div>
+      <div class="c2 campo"><label for="id_cartao_validade">Validade</label><input id="id_cartao_validade" name="cartao_validade" placeholder="MM/AA" maxlength="5" autocomplete="off" value="{{ form.cartao_validade.value|default:'' }}"></div>
+      <div class="c1 campo"><label for="id_cartao_cvv">CVV</label><input id="id_cartao_cvv" name="cartao_cvv" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+    </div>
+    <details class="small"><summary style="cursor:pointer">Cartões de teste (clique para preencher)</summary>
+      <table class="testes"><tbody>{% for n, d in cartoes %}<tr><td><code>{{ n }}</code></td><td>{{ d }}</td><td><button type="button" class="link-btn small" data-preencher="{{ n }}">usar</button></td></tr>{% endfor %}</tbody></table>
+      <p class="muted">Use qualquer validade futura (ex.: 12/30), CVV 123 e qualquer nome. Qualquer outro número é recusado.</p>
+    </details>
+  </div>
+
+  <label class="opcao"><input type="radio" name="metodo" value="pix" {% if form.metodo.value == "pix" %}checked{% endif %}><span><strong>Pix</strong><span class="muted small">QR de exemplo, não funcional · confirmação simulada na próxima tela</span></span></label>
+  <div class="painel-pgto hide" data-painel="pix"><p class="muted small">Ao concluir, mostraremos um QR Code de exemplo e um botão para simular o pagamento.</p></div>
+
+  <label class="opcao"><input type="radio" name="metodo" value="boleto" {% if form.metodo.value == "boleto" %}checked{% endif %}><span><strong>Boleto bancário</strong><span class="muted small">Linha digitável fictícia · compensação simulada</span></span></label>
+  <div class="painel-pgto hide" data-painel="boleto"><p class="muted small">O boleto é fictício e não pode ser pago em nenhum banco.</p></div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><a class="btn btn--sec" href="{% url 'vendas:checkout_entrega' %}">Voltar</a><button class="btn">Confirmar pedido de teste · {{ t.total|brl }}</button></div>
+</form>
+{% endblock %}

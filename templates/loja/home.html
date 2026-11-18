@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="wrap hero__in">
+    <div>
+      <span class="eyebrow">Coleção Expedição 2026</span>
+      <h1>Equipamento para quem leva o fim de semana a sério.</h1>
+      <p>Roupas, calçados e acessórios outdoor com acabamento sóbrio. Esta é uma loja de demonstração: explore à vontade, nenhuma compra é real.</p>
+      <div class="hero__acoes">
+        <a class="btn" href="{% url 'catalogo:lista' %}">Ver todos os produtos</a>
+        <a class="btn btn--sec" href="{% url 'catalogo:lista' %}?promo=1">Ofertas</a>
+      </div>
+    </div>
+    <div class="hero__arte" aria-hidden="true">
+      <svg viewBox="0 0 400 300" role="img" aria-label="Ilustração de montanhas"><rect width="400" height="300" rx="24" fill="#e8f3ec"/><circle cx="310" cy="70" r="30" fill="#f3d58a"/><path d="M0 240 L110 90 L180 190 L250 110 L400 250 V300 H0Z" fill="#2f6b4f"/><path d="M110 90 L135 128 L110 118 L90 128Z" fill="#fff" opacity=".9"/><path d="M250 110 L272 142 L250 134 L232 142Z" fill="#fff" opacity=".9"/><path d="M0 262 Q100 230 200 262 T400 255 V300 H0Z" fill="#1b4d38"/></svg>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <div class="beneficios">
+    <div class="beneficio"><strong>Frete grátis acima de R$ 299</strong>Simulado por CEP</div>
+    <div class="beneficio"><strong>6x sem juros</strong>Cartão de teste</div>
+    <div class="beneficio"><strong>Pix e boleto</strong>Pagamentos simulados</div>
+    <div class="beneficio"><strong>Troca em 30 dias</strong>Política fictícia</div>
+  </div>
+
+  <section class="sec" aria-labelledby="h-col">
+    <div class="sec__cab"><h2 id="h-col">Coleções</h2></div>
+    <div class="colecoes">
+      {% for c in colecoes %}
+      <a class="colecao" href="{{ c.get_absolute_url }}" style="background:linear-gradient(145deg,{{ c.cor_a }},{{ c.cor_b }})">
+        <h3>{{ c.nome }}</h3><p>{{ c.subtitulo }}</p>
+      </a>{% endfor %}
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-cat">
+    <div class="sec__cab"><h2 id="h-cat">Categorias</h2></div>
+    <div class="cats">
+      {% for c in categorias %}
+      {% with f=c.produtos.first %}
+      <a class="cat" href="{{ c.get_absolute_url }}">
+        {% if f %}<img src="{% url 'catalogo:imagem' f.slug %}?i=2" alt="" width="64" height="64" loading="lazy">{% endif %}
+        {{ c.nome }}<small>{{ c.n }} produtos</small>
+      </a>{% endwith %}{% endfor %}
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-dest">
+    <div class="sec__cab"><h2 id="h-dest">Destaques</h2><a href="{% url 'catalogo:lista' %}">Ver tudo</a></div>
+    <div class="produtos">{% for p in destaques %}{% include "includes/_produto_card.html" %}{% endfor %}</div>
+  </section>
+
+  <section class="sec">
+    <div class="faixa-promo">
+      <div><h2 style="margin:0 0 4px">Primeira compra? Use <code>BEMVINDO10</code></h2><span class="muted">10% de desconto no carrinho. Outros cupons de teste: <code>FRETEGRATIS</code> e <code>VERDE50</code> (pedido acima de R$ 300).</span></div>
+      <a class="btn" href="{% url 'catalogo:lista' %}">Aproveitar</a>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-novos">
+    <div class="sec__cab"><h2 id="h-novos">Lançamentos</h2></div>
+    <div class="produtos">{% for p in novos %}{% include "includes/_produto_card.html" %}{% endfor %}</div>
+  </section>
+
+  {% if promocoes %}
+  <section class="sec" aria-labelledby="h-promo">
+    <div class="sec__cab"><h2 id="h-promo">Em promoção</h2><a href="{% url 'catalogo:lista' %}?promo=1">Ver ofertas</a></div>
+    <div class="produtos">{% for p in promocoes %}{% include "includes/_produto_card.html" %}{% endfor %}</div>
+  </section>
+  {% endif %}
+
+  <section class="sec" aria-labelledby="h-dep">
+    <div class="sec__cab"><h2 id="h-dep">Quem comprou (clientes fictícios) avaliou</h2></div>
+    <div class="depoimentos">
+      {% for a in avaliacoes %}
+      <figure class="card" style="margin:0">
+        <div class="estrelas" aria-label="Nota {{ a.nota }} de 5">{{ a.nota|estrelas }}</div>
+        <h3>{{ a.titulo }}</h3>
+        <p>{{ a.texto }}</p>
+        <figcaption class="muted small">{{ a.nome }} em <a href="{{ a.produto.get_absolute_url }}">{{ a.produto.nome }}</a></figcaption>
+      </figure>{% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+<div class="tabela-wrap"><table class="tabela"><caption class="sr">Itens do pedido</caption>
+<thead><tr><th scope="col">Produto</th><th scope="col" class="num">Qtd</th><th scope="col" class="num">Unit.</th><th scope="col" class="num">Subtotal</th></tr></thead><tbody>
+{% for i in p.itens.all %}<tr><td>{% if i.produto_slug %}<img src="{{ i.url_imagem }}" alt="">{% endif %}{{ i.produto_nome }} <span class="muted small">({{ i.variacao_desc }})</span></td><td class="num">{{ i.quantidade }}</td><td class="num">{{ i.preco_unit|brl }}</td><td class="num">{{ i.subtotal|brl }}</td></tr>{% endfor %}
+</tbody><tfoot>
+<tr><td colspan="3" class="num muted">Subtotal</td><td class="num">{{ p.subtotal|brl }}</td></tr>
+{% if p.desconto %}<tr><td colspan="3" class="num muted">Cupom {{ p.cupom_codigo }}</td><td class="num desc-linha">− {{ p.desconto|brl }}</td></tr>{% endif %}
+<tr><td colspan="3" class="num muted">Frete {{ p.frete_nome }}</td><td class="num">{% if p.frete_valor == 0 %}Grátis{% else %}{{ p.frete_valor|brl }}{% endif %}</td></tr>
+<tr><td colspan="3" class="num"><strong>Total</strong></td><td class="num"><strong>{{ p.total|brl }}</strong></td></tr>
+</tfoot></table></div>

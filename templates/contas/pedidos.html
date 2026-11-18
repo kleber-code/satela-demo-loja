@@ -1,0 +1,4 @@
+{% extends "contas/base_conta.html" %}
+{% block aba %}<h2>Meus pedidos</h2>
+{% for p in pedidos %}{% include "includes/_pedido_linha.html" %}{% empty %}<p class="muted">Nenhum pedido ainda.</p>{% endfor %}
+{% endblock %}

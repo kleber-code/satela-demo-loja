@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <h1>Minha conta</h1>
+  <div class="conta">
+    <nav aria-label="Menu da conta">
+      <a href="{% url 'contas:resumo' %}" {% if request.resolver_match.url_name == 'resumo' %}aria-current="page"{% endif %}>Resumo</a>
+      <a href="{% url 'contas:pedidos' %}" {% if request.resolver_match.url_name == 'pedidos' %}aria-current="page"{% endif %}>Meus pedidos</a>
+      <a href="{% url 'contas:enderecos' %}" {% if 'endereco' in request.resolver_match.url_name %}aria-current="page"{% endif %}>Endereços</a>
+      <a href="{% url 'emails' %}">Meus e-mails (demo)</a>
+      <form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button class="link-btn" style="padding:9px 14px">Sair</button></form>
+    </nav>
+    <div>{% block aba %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <div class="crumbs"><a href="{% url 'catalogo:home' %}">Início</a> / {{ titulo }}</div>
+  {% if colecao_atual %}
+  <div class="colecao" style="background:linear-gradient(145deg,{{ colecao_atual.cor_a }},{{ colecao_atual.cor_b }});min-height:140px;margin-bottom:20px">
+    <h1 style="color:#fff;margin:0">{{ colecao_atual.nome }}</h1><p>{{ colecao_atual.subtitulo }}</p></div>
+  {% else %}
+  <div class="pagina__cab"><div><h1 style="margin:0">{{ titulo }}</h1>
+    {% if categoria_atual.descricao %}<p class="muted" style="margin:4px 0 0">{{ categoria_atual.descricao }}</p>{% endif %}</div></div>
+  {% endif %}
+
+  <div class="lista">
+    <details class="filtros card" {% if cat_sel or preco_min or preco_max or disp or promo %}open{% endif %}>
+      <summary>Filtros</summary>
+      <form method="get" aria-label="Filtros de produtos">
+        {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+        <input type="hidden" name="ordem" value="{{ ordem }}">
+        {% if not categoria_atual %}
+        <div class="grupo"><h3>Categoria</h3>
+          <label class="sr" for="f-cat">Categoria</label>
+          <select id="f-cat" name="categoria"><option value="">Todas</option>
+            {% for c in categorias %}<option value="{{ c.slug }}" {% if c.slug == cat_sel %}selected{% endif %}>{{ c.nome }}</option>{% endfor %}
+          </select></div>
+        {% endif %}
+        <div class="grupo"><h3>Preço (R$)</h3>
+          <div class="faixa">
+            <div><label class="sr" for="f-min">Mínimo</label><input id="f-min" name="preco_min" inputmode="decimal" placeholder="Mín." value="{{ preco_min }}"></div>
+            <div><label class="sr" for="f-max">Máximo</label><input id="f-max" name="preco_max" inputmode="decimal" placeholder="Máx." value="{{ preco_max }}"></div>
+          </div></div>
+        <div class="grupo"><h3>Disponibilidade</h3>
+          <div class="check"><input id="f-disp" type="checkbox" name="disp" value="1" {% if disp == "1" %}checked{% endif %}><label for="f-disp">Somente em estoque</label></div>
+          <div class="check"><input id="f-promo" type="checkbox" name="promo" value="1" {% if promo == "1" %}checked{% endif %}><label for="f-promo">Somente em promoção</label></div></div>
+        <button class="btn btn--sm btn--bloco">Aplicar filtros</button>
+        <p class="center" style="margin:10px 0 0"><a class="small" href="{{ request.path }}{% if q %}?q={{ q|urlencode }}{% endif %}">Limpar filtros</a></p>
+      </form>
+    </details>
+
+    <section aria-label="Resultados">
+      <div class="pagina__cab" style="margin-bottom:12px">
+        <span class="muted" role="status">{{ page.paginator.count }} produto{{ page.paginator.count|pluralize }}</span>
+        <form class="ordenar" method="get">
+          {% for k, v in request.GET.items %}{% if k != "ordem" and k != "pagina" %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endif %}{% endfor %}
+          <label for="ordem" style="margin:0">Ordenar</label>
+          <select id="ordem" name="ordem" onchange="this.form.submit()">
+            {% for k, n in ordens %}<option value="{{ k }}" {% if k == ordem %}selected{% endif %}>{{ n }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn btn--sm">OK</button></noscript>
+        </form>
+      </div>
+      {% if page.object_list %}
+      <div class="produtos">{% for p in page %}{% include "includes/_produto_card.html" %}{% endfor %}</div>
+      {% if page.paginator.num_pages > 1 %}
+      <nav class="paginacao" aria-label="Paginação">
+        {% if page.has_previous %}<a href="{% url_com pagina=page.previous_page_number %}">‹ Anterior</a>{% endif %}
+        {% for n in page.paginator.page_range %}{% if n == page.number %}<span class="atual" aria-current="page">{{ n }}</span>{% else %}<a href="{% url_com pagina=n %}">{{ n }}</a>{% endif %}{% endfor %}
+        {% if page.has_next %}<a href="{% url_com pagina=page.next_page_number %}">Próxima ›</a>{% endif %}
+      </nav>{% endif %}
+      {% else %}
+      <div class="vazio card">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M8 11h6"/></svg>
+        <h2>Nada encontrado</h2>
+        <p class="muted">Tente outros termos ou limpe os filtros.</p>
+        <a class="btn" href="{% url 'catalogo:lista' %}">Ver todos os produtos</a>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

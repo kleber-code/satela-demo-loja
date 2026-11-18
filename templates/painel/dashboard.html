@@ -1,0 +1,27 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<h1>Visão geral</h1>
+<p class="muted">Últimos 14 dias (pedidos cancelados não entram nos valores).</p>
+<div class="kpis">
+  <div class="kpi"><small>Receita</small><b>{{ m.receita|brl }}</b><span>{{ m.n }} pedidos</span></div>
+  <div class="kpi"><small>Ticket médio</small><b>{{ m.ticket|brl }}</b><span>{{ m.itens_vendidos }} itens vendidos</span></div>
+  <div class="kpi"><small>Aguardando pagamento</small><b>{{ aguardando }}</b><span><a href="{% url 'painel:pedidos' %}?status=aguardando">ver pedidos</a></span></div>
+  <div class="kpi"><small>Para enviar</small><b>{{ a_enviar }}</b><span><a href="{% url 'painel:pedidos' %}?status=pago">ver pedidos</a></span></div>
+</div>
+<div class="grid2 grid2--assim">
+  <section class="card"><h2 style="font-size:1.15rem">Vendas por dia</h2>
+    {% include "includes/_grafico_barras.html" with g=m.grafico titulo_grafico="Receita por dia nos últimos 14 dias" %}</section>
+  <section class="card"><h2 style="font-size:1.15rem">Mais vendidos</h2>{% include "includes/_hbarras.html" with itens=m.mais_vendidos %}</section>
+</div>
+<div class="grid2">
+  <section class="card"><div class="sec__cab"><h2 style="font-size:1.15rem">Últimos pedidos</h2><a href="{% url 'painel:pedidos' %}">Todos</a></div>
+    <div class="tabela-wrap"><table class="tabela"><thead><tr><th>Pedido</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+    {% for p in ultimos %}<tr><td><a href="{% url 'painel:pedido' p.numero %}">{{ p.numero }}</a><br><span class="muted small">{{ p.nome }}</span></td><td><span class="tag {% if p.status == 'cancelado' %}tag--perigo{% elif p.status == 'aguardando' %}tag--warn{% else %}tag--ok{% endif %}">{{ p.get_status_display }}</span></td><td class="num">{{ p.total|brl }}</td></tr>{% endfor %}
+    </tbody></table></div></section>
+  <section class="card"><div class="sec__cab"><h2 style="font-size:1.15rem">Atenção</h2></div>
+    <p><a href="{% url 'painel:avaliacoes' %}"><strong>{{ aval_pend }}</strong> avaliação(ões) para moderar</a></p>
+    <p style="margin-bottom:6px"><strong>{{ n_baixo }}</strong> variações com estoque baixo ou zerado:</p>
+    <ul class="lista-limpa small">{% for v in baixo %}<li>{{ v.produto.nome }} <span class="muted">({{ v.descricao }})</span> — <span class="tag {% if v.estoque == 0 %}tag--perigo{% else %}tag--warn{% endif %}">{{ v.estoque }}</span></li>{% endfor %}</ul>
+    <a href="{% url 'painel:estoque' %}?filtro=baixo">Gerenciar estoque</a></section>
+</div>
+{% endblock %}

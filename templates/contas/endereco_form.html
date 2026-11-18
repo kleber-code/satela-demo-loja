@@ -1,0 +1,13 @@
+{% extends "contas/base_conta.html" %}
+{% block aba %}<h2>{% if obj %}Editar{% else %}Novo{% endif %} endereço</h2>
+<form class="card" method="post" novalidate>{% csrf_token %}
+  <div class="grade-form">
+    <div class="c2">{% include "includes/_campo.html" with c=form.apelido %}</div><div class="c4">{% include "includes/_campo.html" with c=form.destinatario %}</div>
+    <div class="c2"><div class="campo"><label for="id_cep">CEP</label><input id="id_cep" name="cep" data-cep maxlength="9" inputmode="numeric" value="{{ form.cep.value|default:'' }}">{% for e in form.cep.errors %}<p class="erro">{{ e }}</p>{% endfor %}</div></div>
+    <div class="c4">{% include "includes/_campo.html" with c=form.logradouro %}</div>
+    <div class="c2">{% include "includes/_campo.html" with c=form.numero %}</div><div class="c4">{% include "includes/_campo.html" with c=form.complemento %}</div>
+    <div class="c3">{% include "includes/_campo.html" with c=form.bairro %}</div><div class="c2">{% include "includes/_campo.html" with c=form.cidade %}</div><div class="c1">{% include "includes/_campo.html" with c=form.uf %}</div>
+  </div>
+  <div class="check campo">{{ form.padrao }}<label for="{{ form.padrao.id_for_label }}">Endereço padrão</label></div>
+  <button class="btn">Salvar</button> <a class="btn btn--sec" href="{% url 'contas:enderecos' %}">Cancelar</a>
+</form>{% endblock %}

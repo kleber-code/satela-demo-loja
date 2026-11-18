@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap"><div class="auth card">
+  <h1 style="font-size:1.7rem">Criar conta</h1>
+  <p class="muted small">Conta de demonstração. Use um e-mail fictício (ex.: seunome@exemplo.test): nenhum e-mail real é enviado.</p>
+  <form method="post" novalidate>{% csrf_token %}
+    {% include "includes/_campo.html" with c=form.nome %}
+    {% include "includes/_campo.html" with c=form.email %}
+    {% include "includes/_campo.html" with c=form.senha %}
+    <button class="btn btn--bloco">Criar conta</button>
+  </form>
+  <p class="small center" style="margin-top:14px">Já tem conta? <a href="{% url 'contas:entrar' %}">Entrar</a></p>
+</div></div>
+{% endblock %}

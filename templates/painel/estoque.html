@@ -1,0 +1,12 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<h1>Estoque</h1>
+<div class="filtros-h"><a class="chip {% if not filtro %}ativo{% endif %}" href="?">Todas</a><a class="chip {% if filtro == 'baixo' %}ativo{% endif %}" href="?filtro=baixo">Baixo (1–3)</a><a class="chip {% if filtro == 'zerado' %}ativo{% endif %}" href="?filtro=zerado">Zerado</a>
+<form method="get" style="display:flex;gap:8px"><input type="hidden" name="filtro" value="{{ filtro }}"><label class="sr" for="q">Buscar</label><input id="q" name="q" placeholder="Produto ou SKU" value="{{ q }}"><button class="btn btn--sm">Buscar</button></form></div>
+<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Produto</th><th>Variação</th><th>SKU</th><th>Estoque</th></tr></thead><tbody>
+{% for v in page %}<tr><td><a href="{% url 'painel:produto_editar' v.produto_id %}">{{ v.produto.nome }}</a></td><td>{{ v.descricao }}{% if not v.ativa %} <span class="tag">inativa</span>{% endif %}</td><td class="muted small">{{ v.sku }}</td>
+<td><form method="post" action="{% url 'painel:estoque_salvar' v.pk %}" class="linha-ac">{% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}"><label class="sr" for="e{{ v.pk }}">Estoque de {{ v }}</label><input id="e{{ v.pk }}" type="number" min="0" name="estoque" value="{{ v.estoque }}"><button class="btn btn--sec btn--sm">Salvar</button>
+{% if v.estoque == 0 %}<span class="tag tag--perigo">zerado</span>{% elif v.estoque_baixo %}<span class="tag tag--warn">baixo</span>{% endif %}</form></td></tr>
+{% empty %}<tr><td colspan="4" class="center muted">Nada por aqui.</td></tr>{% endfor %}</tbody></table></div>
+{% include "includes/_paginacao.html" %}
+{% endblock %}

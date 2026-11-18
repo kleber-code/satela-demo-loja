@@ -1,0 +1,26 @@
+{% extends "checkout/base.html" %}
+{% block etapa %}
+<h2>Entrega</h2>
+{% if enderecos %}
+<p class="small">Usar endereço salvo:
+  {% for e in enderecos %}<a class="chip" href="?endereco={{ e.id }}">{{ e.apelido }}</a> {% endfor %}</p>{% endif %}
+<form method="post" novalidate>{% csrf_token %}
+  <div class="grade-form">
+    <div class="c4">{% include "includes/_campo.html" with c=form.destinatario %}</div>
+    <div class="c2">{% with c=form.cep %}<div class="campo"><label for="id_cep">CEP</label><input id="id_cep" name="cep" data-cep inputmode="numeric" maxlength="9" value="{{ c.value|default:'' }}" required autocomplete="postal-code">{% for e in c.errors %}<p class="erro">{{ e }}</p>{% endfor %}</div>{% endwith %}</div>
+    <div class="c4">{% include "includes/_campo.html" with c=form.logradouro %}</div>
+    <div class="c2">{% include "includes/_campo.html" with c=form.numero %}</div>
+    <div class="c3">{% include "includes/_campo.html" with c=form.complemento %}</div>
+    <div class="c3">{% include "includes/_campo.html" with c=form.bairro %}</div>
+    <div class="c4">{% include "includes/_campo.html" with c=form.cidade %}</div>
+    <div class="c2">{% include "includes/_campo.html" with c=form.uf %}</div>
+  </div>
+  <fieldset style="border:0;padding:0;margin:8px 0 14px"><legend class="small" style="font-weight:700;margin-bottom:8px">Opção de entrega <span class="muted">(frete simulado)</span></legend>
+    <label class="opcao"><input type="radio" name="frete" value="economico" {% if form.frete.value != "expresso" %}checked{% endif %}><span><strong>Econômico</strong><span class="muted small" data-frete-prazo="economico">{% if opcoes %}até {{ opcoes.0.prazo }} dias úteis{% else %}informe o CEP{% endif %}</span></span><span class="opcao__preco" data-frete-preco="economico">{% if opcoes %}{% if opcoes.0.valor == 0 %}Grátis{% else %}{{ opcoes.0.valor|brl }}{% endif %}{% endif %}</span></label>
+    <label class="opcao"><input type="radio" name="frete" value="expresso" {% if form.frete.value == "expresso" %}checked{% endif %}><span><strong>Expresso</strong><span class="muted small" data-frete-prazo="expresso">{% if opcoes %}até {{ opcoes.1.prazo }} dias úteis{% else %}informe o CEP{% endif %}</span></span><span class="opcao__preco" data-frete-preco="expresso">{% if opcoes %}{{ opcoes.1.valor|brl }}{% endif %}</span></label>
+    {% for e in form.frete.errors %}<p class="erro">{{ e }}</p>{% endfor %}
+  </fieldset>
+  {% if user.is_authenticated %}<div class="check campo"><input id="id_salvar" type="checkbox" name="salvar"><label for="id_salvar">Salvar este endereço na minha conta</label></div>{% endif %}
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn--sec" href="{% url 'vendas:checkout' %}">Voltar</a><button class="btn">Continuar para o pagamento</button></div>
+</form>
+{% endblock %}

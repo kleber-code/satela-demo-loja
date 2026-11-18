@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <h1>Seu carrinho</h1>
+  {% if linhas %}
+  <div class="carrinho">
+    <section class="card" aria-label="Itens">
+      <form method="post" action="{% url 'vendas:atualizar' %}" id="form-atualizar">{% csrf_token %}
+        {% for l in linhas %}
+        <div class="item">
+          <a href="{{ l.produto.get_absolute_url }}"><img src="{{ l.produto.url_imagem }}" alt=""></a>
+          <div>
+            <a class="item__nome" href="{{ l.produto.get_absolute_url }}">{{ l.produto.nome }}</a>
+            <div class="muted small">{{ l.variacao.descricao }} · {{ l.preco_unit|brl }} cada</div>
+            {% if l.aviso %}<div class="msg msg--warning small" style="margin-top:6px" role="alert">{{ l.aviso }}</div>{% endif %}
+            <div class="item__ac">
+              <label class="sr" for="q-{{ l.variacao.id }}">Quantidade de {{ l.produto.nome }}</label>
+              <input id="q-{{ l.variacao.id }}" type="number" name="q_{{ l.variacao.id }}" value="{{ l.quantidade }}" min="0" max="{{ l.variacao.estoque|default:1 }}">
+              <button class="link-btn small" type="submit" form="rm-{{ l.variacao.id }}">Remover</button>
+              <span class="item__total" style="margin-left:auto">{{ l.subtotal|brl }}</span>
+            </div>
+          </div>
+        </div>{% endfor %}
+        <div style="margin-top:12px"><button class="btn btn--sec btn--sm">Atualizar quantidades</button></div>
+      </form>
+      {% for l in linhas %}<form id="rm-{{ l.variacao.id }}" method="post" action="{% url 'vendas:remover' %}">{% csrf_token %}<input type="hidden" name="variacao" value="{{ l.variacao.id }}"></form>{% endfor %}
+    </section>
+
+    <aside class="card resumo" aria-label="Resumo">
+      <h2 style="font-size:1.2rem">Resumo</h2>
+      {% if t.cupom %}
+      <p class="dica-frete" style="display:flex;justify-content:space-between;align-items:center">Cupom <strong>{{ t.cupom.codigo }}</strong>: {{ t.cupom.resumo }}
+        <form method="post" action="{% url 'vendas:cupom' %}">{% csrf_token %}<button class="link-btn small" name="remover" value="1">remover</button></form></p>
+      {% else %}
+      <form class="cupom-form" method="post" action="{% url 'vendas:cupom' %}">{% csrf_token %}
+        <label class="sr" for="cupom">Cupom de desconto</label>
+        <input id="cupom" name="codigo" placeholder="Cupom (ex.: BEMVINDO10)" autocapitalize="characters" maxlength="30">
+        <button class="btn btn--sec btn--sm">Aplicar</button>
+      </form>{% endif %}
+      {% if t.erro_cupom %}<div class="msg msg--warning small">{{ t.erro_cupom }}</div>{% endif %}
+
+      <form class="cupom-form" method="post" action="{% url 'vendas:frete_carrinho' %}" style="margin-top:0">{% csrf_token %}
+        <label class="sr" for="cep-car">CEP para frete</label>
+        <input id="cep-car" name="cep" data-cep inputmode="numeric" placeholder="CEP para calcular frete" maxlength="9" value="{{ cep|default:'' }}">
+        <button class="btn btn--sec btn--sm">Calcular</button>
+      </form>
+      {% if opcoes %}
+      <ul class="lista-limpa small" style="margin-bottom:10px">
+        {% for o in opcoes %}<li style="display:flex;justify-content:space-between"><span>{{ o.nome }} · até {{ o.prazo }} dias úteis</span><strong>{% if o.valor == 0 %}Grátis{% else %}{{ o.valor|brl }}{% endif %}</strong></li>{% endfor %}
+      </ul>{% endif %}
+      {% if faltam_frete %}<div class="dica-frete">Faltam {{ faltam_frete|brl }} para o <strong>frete grátis</strong> (Econômico).</div>{% endif %}
+
+      <dl>
+        <dt>Subtotal</dt><dd>{{ t.subtotal|brl }}</dd>
+        {% if t.desconto %}<dt class="desc-linha">Desconto</dt><dd class="desc-linha">− {{ t.desconto|brl }}</dd>{% endif %}
+        <dt>Frete{% if opcoes %} (Econômico){% endif %}</dt><dd>{% if opcoes or t.frete_gratis_cupom %}{% if t.frete == 0 %}Grátis{% else %}{{ t.frete|brl }}{% endif %}{% else %}a calcular{% endif %}</dd>
+      </dl>
+      <dl class="total"><dt>Total</dt><dd>{{ t.total|brl }}</dd></dl>
+      <a class="btn btn--bloco" style="margin-top:14px" href="{% url 'vendas:checkout' %}">Finalizar compra</a>
+      <p class="center small" style="margin:10px 0 0"><a href="{% url 'catalogo:lista' %}">Continuar comprando</a></p>
+    </aside>
+  </div>
+  {% else %}
+  <div class="vazio card">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
+    <h2>Seu carrinho está vazio</h2>
+    <p class="muted">Que tal começar pelos destaques?</p>
+    <a class="btn" href="{% url 'catalogo:lista' %}">Explorar produtos</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

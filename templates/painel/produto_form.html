@@ -1,0 +1,40 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="crumbs"><a href="{% url 'painel:produtos' %}">Produtos</a> / {% if obj %}{{ obj.nome }}{% else %}Novo{% endif %}</div>
+<h1>{% if obj %}Editar produto{% else %}Novo produto{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" novalidate class="form-painel">{% csrf_token %}
+  {% if form.non_field_errors %}<div class="msg msg--error">{{ form.non_field_errors }}</div>{% endif %}
+  <section class="card"><h2 style="font-size:1.15rem">Dados</h2>
+    <div class="grade-form">
+      <div class="c4">{% include "includes/_campo.html" with c=form.nome %}</div><div class="c2">{% include "includes/_campo.html" with c=form.categoria %}</div>
+      <div class="c6">{% include "includes/_campo.html" with c=form.resumo %}</div>
+      <div class="c6">{% include "includes/_campo.html" with c=form.descricao %}</div>
+      <div class="c2">{% include "includes/_campo.html" with c=form.preco %}</div><div class="c2">{% include "includes/_campo.html" with c=form.preco_promocional %}</div><div class="c2">{% include "includes/_campo.html" with c=form.forma %}</div>
+      <div class="c2">{% include "includes/_campo.html" with c=form.cor_base %}</div><div class="c4">{% include "includes/_campo.html" with c=form.imagem %}<p class="ajuda">Opcional (PNG/JPG/WEBP até 2 MB). Sem imagem, a ilustração é gerada automaticamente.</p></div>
+      <div class="c6"><label>Coleções</label>{{ form.colecoes }}</div>
+    </div>
+    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:10px">
+      <span class="check">{{ form.ativo }}<label for="{{ form.ativo.id_for_label }}">Ativo na loja</label></span>
+      <span class="check">{{ form.destaque }}<label for="{{ form.destaque.id_for_label }}">Destaque na home</label></span>
+      <span class="check">{{ form.novo }}<label for="{{ form.novo.id_for_label }}">Lançamento</label></span></div>
+  </section>
+  <section class="card"><h2 style="font-size:1.15rem">Variações e estoque</h2>
+    {{ fs.management_form }}{% if fs.non_form_errors %}<div class="msg msg--error">{{ fs.non_form_errors }}</div>{% endif %}
+    {% for f in fs %}
+      <div class="forms-linha">{% for h in f.hidden_fields %}{{ h }}{% endfor %}
+        <div><label for="{{ f.sku.id_for_label }}">SKU</label>{{ f.sku }}{{ f.sku.errors }}</div>
+        <div><label for="{{ f.cor.id_for_label }}">Cor</label>{{ f.cor }}</div>
+        <div><label for="{{ f.cor_hex.id_for_label }}">Tom</label>{{ f.cor_hex }}</div>
+        <div><label for="{{ f.tamanho.id_for_label }}">Tamanho</label>{{ f.tamanho }}</div>
+        <div><label for="{{ f.estoque.id_for_label }}">Estoque</label>{{ f.estoque }}{{ f.estoque.errors }}</div>
+        <div class="check" style="align-self:end">{{ f.ativa }}<label for="{{ f.ativa.id_for_label }}">Ativa</label></div>
+        <div class="check" style="align-self:end">{% if f.instance.pk %}{{ f.DELETE }}<label for="{{ f.DELETE.id_for_label }}">Excluir</label>{% endif %}</div>
+        {% if f.non_field_errors %}<div class="erro" style="grid-column:1/-1">{{ f.non_field_errors }}</div>{% endif %}
+      </div>{% endfor %}
+    <p class="ajuda">Há duas linhas em branco para novas variações. Para mais, salve e edite de novo.</p>
+  </section>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Salvar produto</button><a class="btn btn--sec" href="{% url 'painel:produtos' %}">Voltar</a>
+    {% if obj %}<a class="btn btn--sec" href="{{ obj.get_absolute_url }}" target="_blank" rel="noopener">Ver na loja</a>{% endif %}</div>
+</form>
+{% if obj %}<form method="post" action="{% url 'painel:produto_excluir' obj.pk %}" style="margin-top:18px">{% csrf_token %}<button class="btn btn--perigo btn--sm" data-confirma>Excluir produto</button></form>{% endif %}
+{% endblock %}

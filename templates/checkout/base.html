@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <h1>Finalizar compra</h1>
+  <ol class="passos" aria-label="Etapas do checkout">
+    <li class="{% if etapa > 1 %}feito{% elif etapa == 1 %}atual{% endif %}">Seus dados</li>
+    <li class="{% if etapa > 2 %}feito{% elif etapa == 2 %}atual{% endif %}">Entrega</li>
+    <li class="{% if etapa == 3 %}atual{% endif %}">Pagamento</li>
+  </ol>
+  <div class="checkout">
+    <section class="card">{% block etapa %}{% endblock %}</section>
+    {% include "includes/_resumo.html" %}
+  </div>
+</div>
+{% endblock %}

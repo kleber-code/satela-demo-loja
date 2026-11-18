@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="painel">
+  <nav class="painel__nav" aria-label="Painel da loja">
+    <ul>
+      <li><a href="{% url 'painel:dashboard' %}" {% if secao == 'dashboard' %}aria-current="page"{% endif %}>Visão geral</a></li>
+      <li><a href="{% url 'painel:pedidos' %}" {% if secao == 'pedidos' %}aria-current="page"{% endif %}>Pedidos</a></li>
+      <li><a href="{% url 'painel:produtos' %}" {% if secao == 'produtos' %}aria-current="page"{% endif %}>Produtos</a></li>
+      <li><a href="{% url 'painel:estoque' %}" {% if secao == 'estoque' %}aria-current="page"{% endif %}>Estoque</a></li>
+      <li><a href="{% url 'painel:cupons' %}" {% if secao == 'cupons' %}aria-current="page"{% endif %}>Cupons</a></li>
+      <li><a href="{% url 'painel:avaliacoes' %}" {% if secao == 'avaliacoes' %}aria-current="page"{% endif %}>Avaliações</a></li>
+      <li><a href="{% url 'painel:relatorios' %}" {% if secao == 'relatorios' %}aria-current="page"{% endif %}>Relatórios</a></li>
+      <li><a href="{% url 'catalogo:home' %}">← Ver a loja</a></li>
+      <li><form method="post" action="{% url 'contas:sair' %}">{% csrf_token %}<button class="link-btn" style="padding:9px 12px">Sair</button></form></li>
+    </ul>
+  </nav>
+  <div class="painel__corpo">{% block painel %}{% endblock %}</div>
+</div>
+{% endblock %}

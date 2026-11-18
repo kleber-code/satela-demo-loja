@@ -1,0 +1,5 @@
+<a class="card" href="{% url 'vendas:pedido' p.numero %}" style="display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;text-decoration:none;color:var(--text);margin-bottom:10px">
+  <span><strong>{{ p.numero }}</strong><br><span class="muted small">{{ p.criado|date:"d/m/Y" }} · {{ p.qtd_itens }} item(ns)</span></span>
+  <span class="tag {% if p.status == 'cancelado' %}tag--perigo{% elif p.status == 'entregue' or p.status == 'pago' %}tag--ok{% elif p.status == 'aguardando' %}tag--warn{% else %}tag--info{% endif %}">{{ p.get_status_display }}</span>
+  <strong>{{ p.total|brl }}</strong>
+</a>

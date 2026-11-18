@@ -1,0 +1,25 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="crumbs"><a href="{% url 'painel:pedidos' %}">Pedidos</a> / {{ p.numero }}</div>
+<div class="pagina__cab"><h1 style="margin:0">Pedido {{ p.numero }}</h1><span class="tag {% if p.status == 'cancelado' %}tag--perigo{% elif p.status == 'aguardando' %}tag--warn{% else %}tag--ok{% endif %}">{{ p.get_status_display }}</span></div>
+<div class="grid2 grid2--assim">
+  <div>
+    <section class="card" style="margin-bottom:16px"><h2 style="font-size:1.15rem">Itens</h2>{% include "includes/_itens_pedido.html" %}</section>
+    <section class="card"><h2 style="font-size:1.15rem">Cliente e entrega</h2>
+      <p class="small" style="margin:0">{{ p.nome }} · {{ p.email }}{% if p.telefone %} · {{ p.telefone }}{% endif %}<br>{{ p.destinatario }} — {{ p.logradouro }}, {{ p.numero_end }}{% if p.complemento %} ({{ p.complemento }}){% endif %}, {{ p.bairro }}, {{ p.cidade }}/{{ p.uf }}, CEP {{ p.cep_formatado }}<br>Pagamento: {{ p.get_metodo_display }}{% if p.cartao_final %} final {{ p.cartao_final }}{% endif %} · Frete {{ p.frete_nome }} ({{ p.frete_prazo }} dias)</p></section>
+  </div>
+  <div>
+    <section class="card" style="margin-bottom:16px"><h2 style="font-size:1.15rem">Linha do tempo</h2>{% include "includes/_timeline.html" %}</section>
+    <section class="card"><h2 style="font-size:1.15rem">Ações</h2>
+      {% if p.status == 'cancelado' %}<p class="muted small">Pedido cancelado{% if p.estoque_devolvido %}; estoque devolvido{% endif %}.</p>
+      {% else %}
+        {% if proximos %}<form method="post" action="{% url 'painel:pedido_acao' p.numero %}" class="campo">{% csrf_token %}<input type="hidden" name="acao" value="status">
+          <label for="novo-status">Avançar status</label><div style="display:flex;gap:8px"><select id="novo-status" name="status">{% for s, n in proximos %}<option value="{{ s }}">{{ n }}</option>{% endfor %}</select><button class="btn btn--sm">Atualizar</button></div></form>{% endif %}
+        {% if p.cancelavel %}<form method="post" action="{% url 'painel:pedido_acao' p.numero %}">{% csrf_token %}<input type="hidden" name="acao" value="cancelar">
+          <label for="motivo">Cancelar pedido (devolve o estoque)</label><input id="motivo" name="motivo" placeholder="Motivo (opcional)" maxlength="150" style="margin-bottom:8px"><button class="btn btn--perigo btn--sm" data-confirma>Cancelar pedido</button></form>
+        {% else %}<p class="muted small">Pedidos enviados ou entregues não podem ser cancelados.</p>{% endif %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

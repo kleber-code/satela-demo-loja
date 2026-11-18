@@ -1,0 +1,7 @@
+<svg class="grafico" viewBox="0 0 {{ g.largura }} {{ g.altura }}" role="img" aria-label="{{ titulo_grafico }}">
+  {% for l in g.grade %}<line class="grade" x1="{{ g.esq }}" x2="{{ g.dir }}" y1="{{ l.y }}" y2="{{ l.y }}"/><text x="{{ g.esq|add:'-6' }}" y="{{ l.y|add:'4' }}" text-anchor="end">{{ l.rotulo }}</text>{% endfor %}
+  {% for b in g.barras %}
+  <rect class="barra-svg" x="{{ b.x }}" y="{{ b.y }}" width="{{ b.w }}" height="{{ b.h }}" rx="2"><title>{{ b.rotulo }}: {{ b.valor|brl }}</title></rect>
+  {% if b.mostrar_rotulo %}<text x="{{ b.cx }}" y="{{ g.y_rot }}" text-anchor="middle">{{ b.rotulo }}</text>{% endif %}
+  {% endfor %}
+</svg>

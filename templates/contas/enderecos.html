@@ -1,0 +1,9 @@
+{% extends "contas/base_conta.html" %}
+{% block aba %}<div class="pagina__cab"><h2 style="margin:0">Endereços</h2><a class="btn btn--sm" href="{% url 'contas:endereco_novo' %}">Novo endereço</a></div>
+<div class="enderecos">
+{% for e in enderecos %}<div class="card"><strong>{{ e.apelido }}</strong> {% if e.padrao %}<span class="tag tag--ok">padrão</span>{% endif %}
+  <p class="small" style="margin:6px 0 10px">{{ e.destinatario }}<br>{{ e.logradouro }}, {{ e.numero }}{% if e.complemento %} - {{ e.complemento }}{% endif %}<br>{{ e.bairro }} · {{ e.cidade }}/{{ e.uf }} · CEP {{ e.cep_formatado }}</p>
+  <div class="linha-ac"><a class="btn btn--sec btn--sm" href="{% url 'contas:endereco_editar' e.pk %}">Editar</a>
+  <form method="post" action="{% url 'contas:endereco_excluir' e.pk %}">{% csrf_token %}<button class="btn btn--sec btn--sm">Excluir</button></form></div></div>
+{% empty %}<p class="muted">Nenhum endereço salvo.</p>{% endfor %}</div>
+{% endblock %}
