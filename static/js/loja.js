@@ -163,3 +163,9 @@ document.addEventListener("click", function (e) {
   var b = e.target.closest("[data-confirma]");
   if (b && !confirm("Tem certeza?")) e.preventDefault();
 });
+
+// filtros: abertos por padrão em telas largas
+(function () {
+  var f = document.querySelector("details.filtros");
+  if (f && window.matchMedia("(min-width: 900px)").matches) f.open = true;
+})();
