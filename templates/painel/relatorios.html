@@ -1,0 +1,19 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="pagina__cab"><h1 style="margin:0">Relatórios</h1>
+  <div class="filtros-h" style="margin:0">{% for d in opcoes_dias %}<a class="chip {% if d == dias %}ativo{% endif %}" href="?dias={{ d }}">{{ d }} dias</a>{% endfor %}</div></div>
+<div class="kpis">
+  <div class="kpi"><small>Receita no período</small><b>{{ m.receita|brl }}</b><span>sem cancelados</span></div>
+  <div class="kpi"><small>Pedidos</small><b>{{ m.n }}</b><span>{{ cancelados }} cancelado(s)</span></div>
+  <div class="kpi"><small>Ticket médio</small><b>{{ m.ticket|brl }}</b><span>receita ÷ pedidos</span></div>
+  <div class="kpi"><small>Descontos / fretes</small><b>{{ descontos|brl }}</b><span>fretes: {{ fretes|brl }}</span></div>
+</div>
+<section class="card" style="margin-bottom:16px"><h2 style="font-size:1.15rem">Vendas por dia</h2>
+  {% include "includes/_grafico_barras.html" with g=m.grafico titulo_grafico="Receita por dia" %}</section>
+<div class="grid2">
+  <section class="card"><h2 style="font-size:1.15rem">Produtos mais vendidos (unidades)</h2>{% include "includes/_hbarras.html" with itens=m.mais_vendidos %}</section>
+  <section class="card"><h2 style="font-size:1.15rem">Receita por categoria</h2>{% include "includes/_hbarras.html" with itens=por_cat %}</section>
+  <section class="card"><h2 style="font-size:1.15rem">Pedidos por forma de pagamento</h2>{% include "includes/_hbarras.html" with itens=por_metodo %}</section>
+  <section class="card"><h2 style="font-size:1.15rem">Pedidos por status</h2>{% include "includes/_hbarras.html" with itens=por_status %}</section>
+</div>
+{% endblock %}

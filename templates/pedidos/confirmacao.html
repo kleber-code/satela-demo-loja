@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <div class="pagina__cab"><div>
+    {% if p.status == 'cancelado' %}<h1>Pedido cancelado</h1>
+    {% elif p.status == 'aguardando' %}<h1>Pedido recebido! Falta o pagamento</h1>
+    {% else %}<div class="sucesso-ico" aria-hidden="true"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></div><h1>Obrigado, {{ p.nome|primeiro_nome }}! Pedido confirmado</h1>{% endif %}
+    <p class="muted" style="margin:0">Pedido <strong>{{ p.numero }}</strong> · {{ p.criado|date:"d/m/Y H:i" }} · <span class="tag {% if p.status == 'cancelado' %}tag--perigo{% elif p.status == 'aguardando' %}tag--warn{% else %}tag--ok{% endif %}">{{ p.get_status_display }}</span></p>
+  </div></div>
+  <div class="msg msg--warning" style="margin-bottom:16px">Pedido de demonstração: nada foi cobrado e nada será entregue. Um e-mail simulado foi enviado: veja na <a href="{% url 'emails' %}">caixa de e-mails da demo</a>.</div>
+
+  <div class="grid2 grid2--assim">
+    <div>
+      {% if p.status == 'aguardando' %}
+      <section class="card" style="margin-bottom:16px">
+        {% if p.metodo == 'pix' %}
+        <h2>Pague com Pix <span class="selo-demo">EXEMPLO NÃO FUNCIONAL</span></h2>
+        <div class="pix">
+          <img src="{% url 'vendas:qr_pix' p.numero %}" alt="QR Code de exemplo (não funcional)" width="200" height="200">
+          <div class="codigo" id="pix-cod">{{ p.pix_codigo }}</div>
+          <button class="btn btn--sec btn--sm" type="button" data-copiar="#pix-cod">Copiar código</button>
+        </div>
+        {% else %}
+        <h2>Boleto <span class="selo-demo">FICTÍCIO</span></h2>
+        <p class="muted">Linha digitável de exemplo (não pode ser paga):</p>
+        <div class="codigo" id="bol-cod">{{ p.boleto_linha }}</div>
+        <button class="btn btn--sec btn--sm" type="button" data-copiar="#bol-cod" style="margin-top:8px">Copiar linha digitável</button>
+        {% endif %}
+        <form method="post" action="{% url 'vendas:simular_pagamento' p.numero %}" style="margin-top:14px">{% csrf_token %}
+          <button class="btn">Simular pagamento {% if p.metodo == 'pix' %}do Pix{% else %}do boleto{% endif %}</button>
+        </form>
+        <form method="post" action="{% url 'vendas:cancelar' p.numero %}" style="margin-top:8px">{% csrf_token %}<button class="link-btn small">Cancelar pedido</button></form>
+      </section>
+      {% endif %}
+      <section class="card"><h2>Itens</h2>{% include "includes/_itens_pedido.html" %}</section>
+    </div>
+    <div>
+      <section class="card" style="margin-bottom:16px"><h2>Acompanhamento</h2>{% include "includes/_timeline.html" %}
+        {% if p.status != 'cancelado' and p.status != 'entregue' %}<p class="muted small">Prazo estimado: {{ p.frete_prazo }} dias úteis ({{ p.frete_nome }}).</p>{% endif %}</section>
+      <section class="card"><h2 style="font-size:1.1rem">Entrega e pagamento</h2>
+        <p class="small" style="margin:0 0 10px">{{ p.destinatario }}<br>{{ p.logradouro }}, {{ p.numero_end }}{% if p.complemento %} - {{ p.complemento }}{% endif %}<br>{{ p.bairro }} · {{ p.cidade }}/{{ p.uf }} · CEP {{ p.cep_formatado }}</p>
+        <p class="small" style="margin:0">{{ p.get_metodo_display }}{% if p.cartao_final %} · final {{ p.cartao_final }}{% endif %}</p></section>
+      <p style="margin-top:14px"><a class="btn btn--sec" href="{% url 'catalogo:lista' %}">Continuar comprando</a></p>
+    </div>
+  </div>
+</div>
+{% endblock %}

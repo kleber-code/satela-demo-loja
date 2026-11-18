@@ -1,0 +1,2 @@
+{% for i in itens %}<div class="hbar"><span class="t" title="{{ i.rotulo }}">{{ i.rotulo }}</span><span class="b"><i style="width:{{ i.pct }}%"></i></span><span class="v">{{ i.valor }} {% if i.extra %}<small>· {{ i.extra }}</small>{% endif %}</span></div>
+{% empty %}<p class="muted small">Sem dados no período.</p>{% endfor %}

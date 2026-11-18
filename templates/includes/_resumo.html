@@ -1,0 +1,14 @@
+<aside class="card resumo" aria-label="Resumo do pedido">
+  <h2 style="font-size:1.2rem">Resumo</h2>
+  {% for l in linhas %}
+  <div class="mini"><img src="{{ l.produto.imagem_principal }}" alt="" width="48" height="48"><div>{{ l.produto.nome }}<br><span class="muted small">{{ l.variacao.descricao }} · {{ l.quantidade }}x</span></div><b>{{ l.subtotal|brl }}</b></div>
+  {% endfor %}
+  <dl style="margin-top:12px">
+    <dt>Subtotal</dt><dd>{{ t.subtotal|brl }}</dd>
+    {% if t.desconto %}<dt class="desc-linha">Cupom {{ t.cupom.codigo }}</dt><dd class="desc-linha">− {{ t.desconto|brl }}</dd>{% endif %}
+    <dt>Frete{% if frete_nome %} ({{ frete_nome }}){% endif %}</dt>
+    <dd>{% if tem_frete or t.frete_gratis_cupom %}{% if t.frete == 0 %}Grátis{% else %}{{ t.frete|brl }}{% endif %}{% else %}a calcular{% endif %}</dd>
+  </dl>
+  <dl class="total"><dt>Total</dt><dd>{{ t.total|brl }}</dd></dl>
+  <p class="muted small" style="margin:10px 0 0">Valores de demonstração. Nada será cobrado.</p>
+</aside>

@@ -1,0 +1,11 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="pagina__cab"><h1 style="margin:0">Produtos</h1><a class="btn btn--sm" href="{% url 'painel:produto_novo' %}">Novo produto</a></div>
+<form class="filtros-h" method="get"><label class="sr" for="q">Buscar</label><input id="q" name="q" placeholder="Nome ou SKU" value="{{ q }}" style="max-width:300px"><button class="btn btn--sm">Buscar</button>
+  <a class="chip" href="?filtro=inativos">Inativos</a></form>
+<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Produto</th><th>Categoria</th><th class="num">Preço</th><th class="num">Estoque</th><th>Status</th><th></th></tr></thead><tbody>
+{% for p in page %}<tr><td><img src="{{ p.imagem_principal }}" alt=""><a href="{% url 'painel:produto_editar' p.pk %}">{{ p.nome }}</a></td><td>{{ p.categoria.nome }}</td>
+<td class="num">{{ p.preco_final|brl }}</td><td class="num">{% if p.estoque_total == 0 %}<span class="tag tag--perigo">0</span>{% else %}{{ p.estoque_total }}{% endif %}</td>
+<td>{% if p.ativo %}<span class="tag tag--ok">Ativo</span>{% else %}<span class="tag">Inativo</span>{% endif %}</td><td><a class="btn btn--sec btn--sm" href="{% url 'painel:produto_editar' p.pk %}">Editar</a></td></tr>{% empty %}<tr><td colspan="6" class="center muted">Nada encontrado.</td></tr>{% endfor %}</tbody></table></div>
+{% include "includes/_paginacao.html" %}
+{% endblock %}

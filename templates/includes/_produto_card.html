@@ -1,0 +1,18 @@
+<article class="pcard">
+  <a class="pcard__img" href="{{ p.get_absolute_url }}" tabindex="-1" aria-hidden="true"><img src="{{ p.imagem_principal }}" alt="" loading="lazy" width="400" height="400"></a>
+  <div class="pcard__selos">
+    {% if p.em_promocao %}<span class="tag tag--ok">-{{ p.desconto_pct }}%</span>{% endif %}
+    {% if p.novo %}<span class="tag tag--info">Novo</span>{% endif %}
+    {% if p.estoque_total == 0 %}<span class="tag tag--perigo">Esgotado</span>{% endif %}
+  </div>
+  <div class="pcard__corpo">
+    <span class="pcard__cat">{{ p.categoria.nome }}</span>
+    <h3 class="pcard__nome"><a href="{{ p.get_absolute_url }}">{{ p.nome }}</a></h3>
+    {% if p.qtd_avaliacoes %}<div class="estrelas" aria-label="Nota {{ p.nota_media|floatformat:1 }} de 5">{{ p.nota_media|estrelas }}<small>({{ p.qtd_avaliacoes }})</small></div>{% endif %}
+    <div class="preco">
+      <b>{{ p.preco_final|brl }}</b>
+      {% if p.em_promocao %}<s>{{ p.preco|brl }}</s>{% endif %}
+      <small>ou 6x de {{ p.parcela|brl }} sem juros</small>
+    </div>
+  </div>
+</article>

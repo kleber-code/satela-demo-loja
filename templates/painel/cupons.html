@@ -1,0 +1,8 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="pagina__cab"><h1 style="margin:0">Cupons</h1><a class="btn btn--sm" href="{% url 'painel:cupom_novo' %}">Novo cupom</a></div>
+<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Código</th><th>Regra</th><th>Mínimo</th><th>Validade</th><th>Usos</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in cupons %}<tr><td><strong>{{ c.codigo }}</strong><br><span class="muted small">{{ c.descricao }}</span></td><td>{{ c.resumo }}</td><td>{{ c.minimo|brl }}</td><td class="small">{% if c.fim %}até {{ c.fim|date:"d/m/Y" }}{% if c.fim < agora %} <span class="tag tag--perigo">vencido</span>{% endif %}{% else %}sem prazo{% endif %}</td>
+<td>{{ c.usos }}{% if c.limite_usos %} / {{ c.limite_usos }}{% endif %}</td><td>{% if c.ativo %}<span class="tag tag--ok">Ativo</span>{% else %}<span class="tag">Inativo</span>{% endif %}</td>
+<td><div class="linha-ac"><a class="btn btn--sec btn--sm" href="{% url 'painel:cupom_editar' c.pk %}">Editar</a><form method="post" action="{% url 'painel:cupom_alternar' c.pk %}">{% csrf_token %}<button class="btn btn--sec btn--sm">{% if c.ativo %}Desativar{% else %}Ativar{% endif %}</button></form></div></td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

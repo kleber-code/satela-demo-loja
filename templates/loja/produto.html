@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina">
+  <div class="crumbs"><a href="{% url 'catalogo:home' %}">Início</a> / <a href="{{ p.categoria.get_absolute_url }}">{{ p.categoria.nome }}</a> / {{ p.nome }}</div>
+  <div class="produto">
+    <div class="galeria">
+      <div class="galeria__principal"><img id="img-principal" data-slug="{{ p.slug }}" src="{{ p.imagem_principal }}" alt="{{ p.nome }}" width="800" height="800"></div>
+      <div class="miniaturas" role="group" aria-label="Galeria de imagens">
+        {% for g in p.galeria %}<button type="button" aria-pressed="{% if forloop.first %}true{% else %}false{% endif %}" aria-label="Ver imagem {{ forloop.counter }}"><img src="{{ g }}" alt="" width="100" height="100"></button>{% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <span class="tag">{{ p.categoria.nome }}</span>
+      {% if p.novo %}<span class="tag tag--info">Lançamento</span>{% endif %}
+      <h1 style="margin-top:8px">{{ p.nome }}</h1>
+      {% if qtd_aval %}<a href="#avaliacoes" class="estrelas" style="text-decoration:none" aria-label="Nota {{ media|floatformat:1 }} de 5, {{ qtd_aval }} avaliações">{{ media|estrelas }} <small>{{ media|floatformat:1 }} ({{ qtd_aval }} avaliações)</small></a>{% endif %}
+      <p class="muted" style="margin-top:8px">{{ p.resumo }}</p>
+      <div class="produto__preco">{{ p.preco_final|brl }} {% if p.em_promocao %}<s class="muted" style="font-size:1rem;font-weight:400">{{ p.preco|brl }}</s> <span class="tag tag--ok">-{{ p.desconto_pct }}%</span>{% endif %}</div>
+      <div class="muted small">ou 6x de {{ p.parcela|brl }} sem juros · Pix com 5% de desconto (simulado)</div>
+
+      {% if estoque_total > 0 %}
+      <form id="form-compra" method="post" action="{% url 'vendas:adicionar' %}" class="opcoes">
+        {% csrf_token %}
+        <input type="hidden" name="variacao" id="variacao-id" value="{% for v in variacoes %}{% if v.estoque and forloop.first %}{{ v.id }}{% endif %}{% endfor %}">
+        <fieldset><legend>Cor</legend>
+          <div class="swatches">
+            {% for c in cores %}<label class="swatch" title="{{ c.nome }}"><input type="radio" name="cor" value="{{ c.nome }}" {% if forloop.first %}checked{% endif %}><span style="background:{{ c.hex }}"></span><span class="sr">{{ c.nome }}</span></label>{% endfor %}
+          </div>
+        </fieldset>
+        {% if tamanhos %}
+        <fieldset><legend>Tamanho</legend>
+          <div class="tamanhos">
+            {% for t in tamanhos %}<label class="tamanho"><input type="radio" name="tamanho" value="{{ t }}"><span>{{ t }}</span></label>{% endfor %}
+          </div>
+        </fieldset>{% endif %}
+        <p id="estoque-info" class="estoque-info" role="status" tabindex="-1"></p>
+        <div class="compra">
+          <div class="qtd" data-qtd><button type="button" data-passo="-1" aria-label="Diminuir">−</button><input id="qtd-input" type="number" name="quantidade" value="1" min="1" max="10" aria-label="Quantidade"><button type="button" data-passo="1" aria-label="Aumentar">+</button></div>
+          <button id="btn-add" class="btn" style="flex:1">Adicionar ao carrinho</button>
+          <button id="btn-agora" class="btn btn--sec" name="comprar_agora" value="1">Comprar agora</button>
+        </div>
+      </form>
+      {% else %}
+      <div class="msg msg--error" style="margin:18px 0">Produto esgotado no momento.</div>
+      {% endif %}
+
+      <div class="frete-box">
+        <strong>Calcule o frete</strong> <span class="muted small">(simulação por região)</span>
+        <form id="frete-form" action="{% url 'vendas:frete_json' %}" data-subtotal="{{ p.preco_final }}" style="margin-top:8px">
+          <label class="sr" for="cep-prod">CEP</label>
+          <input id="cep-prod" data-cep inputmode="numeric" placeholder="00000-000" maxlength="9" autocomplete="postal-code">
+          <button class="btn btn--sm btn--sec">Calcular</button>
+        </form>
+        <div id="frete-res" class="frete-res" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="abas-info">
+    <section class="desc" aria-labelledby="h-desc"><h2 id="h-desc">Descrição</h2><p>{{ p.descricao }}</p>
+      <h3>Variações e estoque</h3>
+      <div class="tabela-wrap"><table class="tabela"><caption class="sr">Estoque por variação</caption>
+        <thead><tr><th scope="col">Cor</th><th scope="col">Tamanho</th><th scope="col">Disponibilidade</th></tr></thead><tbody>
+        {% for v in variacoes %}<tr><td>{{ v.cor }}</td><td>{{ v.tamanho|default:"Único" }}</td>
+          <td>{% if v.estoque == 0 %}<span class="tag tag--perigo">Esgotado</span>{% elif v.estoque <= 3 %}<span class="tag tag--warn">Últimas {{ v.estoque }}</span>{% else %}<span class="tag tag--ok">Em estoque</span>{% endif %}</td></tr>{% endfor %}
+      </tbody></table></div>
+    </section>
+
+    <section id="avaliacoes" aria-labelledby="h-aval">
+      <h2 id="h-aval">Avaliações</h2>
+      {% if qtd_aval %}
+      <div class="card">
+        <div style="display:flex;gap:14px;align-items:center"><b style="font-size:2.2rem;font-family:var(--serif)">{{ media|floatformat:1 }}</b>
+          <div><div class="estrelas">{{ media|estrelas }}</div><span class="muted small">{{ qtd_aval }} avaliações</span></div></div>
+        <div class="dist">{% for n, q in dist.items %}<div><span>{{ n }}★</span><div class="barra"><i style="width:{% if qtd_aval %}{% widthratio q qtd_aval 100 %}{% else %}0{% endif %}%"></i></div><span>{{ q }}</span></div>{% endfor %}</div>
+      </div>
+      {% for a in avaliacoes %}
+      <article class="aval"><div class="estrelas" aria-label="Nota {{ a.nota }} de 5">{{ a.nota|estrelas }}</div><h3>{{ a.titulo }}</h3><p style="margin:0 0 4px">{{ a.texto }}</p><span class="muted small">{{ a.nome }} · {{ a.criado|date:"d/m/Y" }}</span></article>
+      {% endfor %}
+      {% else %}<p class="muted">Ainda não há avaliações. Seja a primeira pessoa a avaliar.</p>{% endif %}
+
+      <details class="card" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700">Escrever avaliação</summary>
+        <form method="post" action="{% url 'catalogo:avaliar' p.slug %}" style="margin-top:12px">{% csrf_token %}
+          <div class="campo"><label for="a-nome">Seu nome</label><input id="a-nome" name="nome" maxlength="60" required value="{{ user.first_name }}"></div>
+          <div class="campo"><label for="a-nota">Nota</label><select id="a-nota" name="nota" required>{% for i in "54321" %}<option value="{{ i }}">{{ i }} estrela{{ i|pluralize }}</option>{% endfor %}</select></div>
+          <div class="campo"><label for="a-tit">Título</label><input id="a-tit" name="titulo" maxlength="80" required></div>
+          <div class="campo"><label for="a-txt">Comentário</label><textarea id="a-txt" name="texto" rows="4" maxlength="1000" required></textarea>
+            <p class="ajuda">Não informe dados pessoais reais. A avaliação aparece após moderação.</p></div>
+          <button class="btn btn--sm">Enviar avaliação</button>
+        </form>
+      </details>
+    </section>
+  </div>
+
+  <section class="sec" aria-labelledby="h-rel">
+    <div class="sec__cab"><h2 id="h-rel">Você também pode gostar</h2></div>
+    <div class="produtos">{% for p in relacionados %}{% include "includes/_produto_card.html" %}{% endfor %}</div>
+  </section>
+</div>
+{{ variacoes_json|json_script:"variacoes-data" }}
+{% endblock %}

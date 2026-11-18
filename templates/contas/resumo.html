@@ -1,0 +1,8 @@
+{% extends "contas/base_conta.html" %}
+{% block aba %}
+<div class="card" style="margin-bottom:14px"><h2 style="margin-bottom:4px">Olá, {{ user.first_name|default:user.email }}!</h2>
+  <p class="muted" style="margin:0">{{ n_pedidos }} pedido(s) · {{ n_enderecos }} endereço(s) salvo(s)</p></div>
+<h2 style="font-size:1.2rem">Últimos pedidos</h2>
+{% for p in pedidos %}{% include "includes/_pedido_linha.html" %}{% empty %}<p class="muted">Você ainda não fez pedidos. <a href="{% url 'catalogo:lista' %}">Ir às compras</a></p>{% endfor %}
+{% if n_pedidos > 3 %}<a href="{% url 'contas:pedidos' %}">Ver todos</a>{% endif %}
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<h1>Pedidos</h1>
+<div class="filtros-h"><a class="chip {% if not st %}ativo{% endif %}" href="?">Todos</a>
+  {% for s, n in status_lista %}<a class="chip {% if st == s %}ativo{% endif %}" href="?status={{ s }}">{{ n }} ({{ contagem|get_item:s|default:0 }})</a>{% endfor %}</div>
+<form class="filtros-h" method="get"><input type="hidden" name="status" value="{{ st }}"><label class="sr" for="q">Buscar</label><input id="q" name="q" placeholder="Número, nome ou e-mail" value="{{ q }}" style="max-width:300px"><button class="btn btn--sm">Buscar</button></form>
+<div class="tabela-wrap"><table class="tabela"><thead><tr><th>Pedido</th><th>Cliente</th><th>Data</th><th>Pagamento</th><th>Status</th><th class="num">Total</th></tr></thead><tbody>
+{% for p in page %}<tr><td><a href="{% url 'painel:pedido' p.numero %}"><strong>{{ p.numero }}</strong></a></td><td>{{ p.nome }}<br><span class="muted small">{{ p.email }}</span></td><td>{{ p.criado|date:"d/m/Y H:i" }}</td><td>{{ p.get_metodo_display }}</td>
+<td><span class="tag {% if p.status == 'cancelado' %}tag--perigo{% elif p.status == 'aguardando' %}tag--warn{% elif p.status == 'entregue' %}tag--ok{% else %}tag--info{% endif %}">{{ p.get_status_display }}</span></td><td class="num">{{ p.total|brl }}</td></tr>
+{% empty %}<tr><td colspan="6" class="center muted">Nenhum pedido.</td></tr>{% endfor %}</tbody></table></div>
+{% include "includes/_paginacao.html" %}
+{% endblock %}

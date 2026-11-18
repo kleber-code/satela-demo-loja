@@ -1,0 +1,15 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<h1>Avaliações</h1>
+<div class="filtros-h">{% for s, n in status_lista %}<a class="chip {% if st == s %}ativo{% endif %}" href="?status={{ s }}">{{ n }} ({{ contagem|get_item:s|default:0 }})</a>{% endfor %}</div>
+{% for a in page %}
+<article class="card" style="margin-bottom:10px">
+  <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><div><span class="estrelas">{{ a.nota|estrelas }}</span> <strong>{{ a.titulo }}</strong><br><span class="muted small">{{ a.nome }} em <a href="{{ a.produto.get_absolute_url }}">{{ a.produto.nome }}</a> · {{ a.criado|date:"d/m/Y" }}</span></div><span class="tag {% if a.status == 'aprovada' %}tag--ok{% elif a.status == 'rejeitada' %}tag--perigo{% else %}tag--warn{% endif %}">{{ a.get_status_display }}</span></div>
+  <p style="margin:8px 0">{{ a.texto }}</p>
+  <form method="post" action="{% url 'painel:avaliacao_acao' a.pk %}" class="linha-ac">{% csrf_token %}<input type="hidden" name="voltar" value="{{ request.get_full_path }}">
+    {% if a.status != 'aprovada' %}<button class="btn btn--sm" name="acao" value="aprovar">Aprovar</button>{% endif %}
+    {% if a.status != 'rejeitada' %}<button class="btn btn--sec btn--sm" name="acao" value="rejeitar">Rejeitar</button>{% endif %}
+    <button class="btn btn--sec btn--sm" name="acao" value="excluir">Excluir</button></form>
+</article>{% empty %}<div class="vazio card"><h2>Nada para moderar</h2><p class="muted">Não há avaliações com este status.</p></div>{% endfor %}
+{% include "includes/_paginacao.html" %}
+{% endblock %}

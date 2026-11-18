@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="wrap pagina" style="max-width:720px">
+  <h1>Acompanhar pedido</h1>
+  <form class="card" method="post">{% csrf_token %}
+    <div class="grade-form">
+      <div class="c3 campo"><label for="r-num">Número do pedido</label><input id="r-num" name="numero" placeholder="TC-XXXXXXX" required value="{{ request.POST.numero }}"></div>
+      <div class="c3 campo"><label for="r-email">E-mail do pedido</label><input id="r-email" type="email" name="email" required value="{{ request.POST.email }}"></div>
+    </div>
+    <button class="btn">Consultar</button>
+  </form>
+  {% if p %}
+  <section class="card" style="margin-top:16px"><h2>Pedido {{ p.numero }} — {{ p.get_status_display }}</h2>{% include "includes/_timeline.html" %}
+    <p class="small muted">{{ p.qtd_itens }} item(ns) · {{ p.total|brl }} · prazo {{ p.frete_prazo }} dias úteis</p></section>
+  {% endif %}
+</div>
+{% endblock %}

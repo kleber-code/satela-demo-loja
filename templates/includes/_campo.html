@@ -1,0 +1,4 @@
+<div class="campo {{ extra }}">
+  <label for="{{ c.id_for_label }}">{{ c.label }}</label>{{ c }}
+  {% for e in c.errors %}<p class="erro">{{ e }}</p>{% endfor %}
+</div>

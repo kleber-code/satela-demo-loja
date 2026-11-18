@@ -1,0 +1,14 @@
+{% extends "painel/base.html" %}
+{% block painel %}
+<div class="crumbs"><a href="{% url 'painel:cupons' %}">Cupons</a> / {% if obj %}{{ obj.codigo }}{% else %}Novo{% endif %}</div>
+<h1>{% if obj %}Editar{% else %}Novo{% endif %} cupom</h1>
+<form class="card" method="post" novalidate>{% csrf_token %}
+  <div class="grade-form">
+    <div class="c2">{% include "includes/_campo.html" with c=form.codigo %}</div><div class="c4">{% include "includes/_campo.html" with c=form.descricao %}</div>
+    <div class="c2">{% include "includes/_campo.html" with c=form.tipo %}</div><div class="c2">{% include "includes/_campo.html" with c=form.valor %}</div><div class="c2">{% include "includes/_campo.html" with c=form.minimo %}</div>
+    <div class="c2">{% include "includes/_campo.html" with c=form.inicio %}</div><div class="c2">{% include "includes/_campo.html" with c=form.fim %}</div><div class="c2">{% include "includes/_campo.html" with c=form.limite_usos %}</div>
+  </div>
+  <div class="check campo">{{ form.ativo }}<label for="{{ form.ativo.id_for_label }}">Ativo</label></div>
+  <button class="btn">Salvar</button> <a class="btn btn--sec" href="{% url 'painel:cupons' %}">Cancelar</a>
+</form>
+{% endblock %}

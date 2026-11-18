@@ -1,0 +1,7 @@
+<ol class="linha-tempo" aria-label="Acompanhamento do pedido">
+  {% for e in linha %}
+  <li class="{{ e.estado }}"><span class="ponto" aria-hidden="true">{% if e.estado == 'feito' or e.estado == 'atual' %}✓{% elif e.estado == 'cancelado' %}✕{% endif %}</span>
+    <strong>{{ e.nome }}{% if e.estado == 'atual' %} <span class="tag tag--ok">agora</span>{% endif %}</strong>
+    {% if e.data %}<span class="small muted">{{ e.data|date:"d/m/Y H:i" }}{% if e.texto %} · {{ e.texto }}{% endif %}</span>{% else %}<span class="small muted">Aguardando</span>{% endif %}
+  </li>{% endfor %}
+</ol>

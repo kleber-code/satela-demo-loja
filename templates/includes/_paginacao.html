@@ -1,0 +1,5 @@
+{% if page.paginator.num_pages > 1 %}<nav class="paginacao" aria-label="Paginação">
+  {% if page.has_previous %}<a href="{% url_com pagina=page.previous_page_number %}">‹</a>{% endif %}
+  <span class="atual">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="{% url_com pagina=page.next_page_number %}">›</a>{% endif %}
+</nav>{% endif %}
