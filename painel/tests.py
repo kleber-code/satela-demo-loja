@@ -1,7 +1,7 @@
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from catalogo.models import Avaliacao
@@ -23,6 +23,19 @@ class PermissoesPainelTests(TestCase):
         self.pedido = servicos.criar_pedido(itens=[(self.vs[0].id, 1)], cliente=DADOS_CLIENTE, endereco=ENDERECO,
                                             frete_codigo="economico", metodo="cartao", cartao=CARTAO_OK)
 
+    def test_visitante_entra_direto(self):
+        self.assertEqual(self.client.get("/", follow=True).redirect_chain, [])
+        r = self.client.get("/painel/pedidos/")
+        self.assertEqual(r.status_code, 200)
+        self.assertEqual(r.context["user"].username, "gerente.demo")
+        self.assertFalse(r.context["user"].is_superuser)
+
+    def test_visitante_abre_a_conta_como_cliente_demo_e_depois_o_painel(self):
+        r = self.client.get("/conta/pedidos/")
+        self.assertEqual(r.context["user"].username, "cliente.demo@exemplo.test")
+        self.assertEqual(self.client.get("/painel/").status_code, 200)
+
+    @override_settings(DEMO_MODE=False)
     def test_anonimo_vai_para_login(self):
         for n in URLS:
             r = self.client.get(reverse(n))
