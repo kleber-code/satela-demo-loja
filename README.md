@@ -99,3 +99,7 @@ existem para mostrar as mensagens de validação. Frete grátis (Econômico) a p
 - A reserva de estoque é definitiva ao criar o pedido (Pix/boleto aguardando pagamento seguram o estoque até pagar ou
   cancelar; não há expiração automática).
 - A “caixa de e-mails” mostra e-mails da sessão/conta; equipe vê todos.
+
+## Acesso direto na demonstração
+
+Com `DEMO_MODE=1`, `/painel/` abre como `gerente.demo` e `/conta/` como o cliente demo, sem tela de login. A vitrine segue sem sessão. Não há reset periódico dos dados: use `seed_demo --reset`.
